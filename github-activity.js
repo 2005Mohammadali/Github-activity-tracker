@@ -1,5 +1,9 @@
 const { error } = require("console");
 const fs = require("fs");
+let chalk = require("chalk");
+if(chalk && chalk.default) {
+    chalk = chalk.default;
+}
 // const path = require('path');
 
 const url = "https://api.github.com/users/";
@@ -16,20 +20,26 @@ function githubUserActivity(username) {
         })
         .then(data => {
             const userData = data;
-            let noOfCommits = 2; // write logic to count no of commits
-            console.log(`Recent activity of ${username}:`);
-            for(let i = 0; i < 5; i++) {
-                if (userData[i].type == "PushEvent") {
-                    console.log(`  - Pushed ${noOfCommits} commits to ${userData[i].repo.name} on ${userData[i].created_at}`);
-                } 
-                if(userData[i].type == "PullRequestEvent"){
-                    console.log(`  - Opened new issue in ${userData[i].repo.name} on ${userData[i].created_at}`);
-                } 
-                if(userData[i].type == "IssueCommentEvent"){
-                    console.log(`  - Starred repository ${userData[i].repo.name} on ${userData[i].created_at}`);
+            console.log("Recent activity of " + chalk.blue.underline(`${username}:`));
+            for(let i = 0; i <= userData.length; i++) {
+                if(userData.length == 0){
+                    console.log(chalk.red(`  - No events found`));
+                    continue;
                 }
-                if(userData[i].type == "IssuesEvent"){
-                    console.log(`  - Starred repository ${userData[i].repo.name} on ${userData[i].created_at}`);
+                if (userData[i].type == "PushEvent") {
+                    console.log(`  - Pushed commits to ` + chalk.green(`${userData[i].repo.name}`) + ` on ${userData[i].created_at}`);
+                } 
+                else if(userData[i].type == "PullRequestEvent"){
+                    console.log(`  - Opened new issue in ` + chalk.green(`${userData[i].repo.name}`) + ` on ${userData[i].created_at}`);
+                } 
+                else if(userData[i].type == "IssueCommentEvent"){
+                    console.log(`  - Starred repository ` + chalk.green(`${userData[i].repo.name}`) + ` on ${userData[i].created_at}`);
+                }
+                else if(userData[i].type == "IssuesEvent"){
+                    console.log(`  - Starred repository ` + chalk.green(`${userData[i].repo.name}`) + ` on ${userData[i].created_at}`);
+                }
+                else{
+                    console.log(`  - ${userData[i].type} in ` + chalk.green(`${userData[i].repo.name}`) + ` on ${userData[i].created_at}`);
                 }
             }
         })
